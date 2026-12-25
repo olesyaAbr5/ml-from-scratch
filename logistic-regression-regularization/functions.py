@@ -65,21 +65,7 @@ def plotDecisionBoundary(X, y, theta):
     x2_values = np.linspace(-2, 2, 100)
 
     xx, yy = np.meshgrid(x1_values, x2_values)
-    x1 = xx.ravel()
-    x2 = yy.ravel()
-
-    features = [
-        np.ones(len(x1)),
-        x1, x2,
-        x1**2, x1*x2, x2**2,
-        x1**3, x1**2*x2, x1*x2**2, x2**3,
-        x1**4, x1**3*x2, x1**2*x2**2, x1*x2**3, x2**4,
-        x1**5, x1**4*x2, x1**3*x2**2, x1**2*x2**3, x1*x2**4, x2**5,
-        x1**6, x1**5*x2, x1**4*x2**2, x1**3*x2**3, x1**2*x2**4, x1*x2**5, x2**6
-    ]
-
-    grid_features = np.column_stack(features)
-
+    grid_features = polynomial_features(np.column_stack((xx.ravel(), yy.ravel())))
     z = (grid_features @ theta).reshape(xx.shape)
 
     plt.contourf(
@@ -95,27 +81,16 @@ def plotDecisionBoundary(X, y, theta):
 def predict(X, theta, mean, std):
 
     X = (X - mean) / std
-    x1 = X[:, 0]
-    x2 = X[:, 1]
-
-    features = [
-        np.ones(len(x1)),
-        x1, x2,
-        x1 ** 2, x1 * x2, x2 ** 2,
-        x1 ** 3, x1 ** 2 * x2, x1 * x2 ** 2, x2 ** 3,
-        x1 ** 4, x1 ** 3 * x2, x1 ** 2 * x2 ** 2, x1 * x2 ** 3, x2 ** 4,
-        x1 ** 5, x1 ** 4 * x2, x1 ** 3 * x2 ** 2, x1 ** 2 * x2 ** 3, x1 * x2 ** 4, x2 ** 5,
-        x1 ** 6, x1 ** 5 * x2, x1 ** 4 * x2 ** 2, x1 ** 3 * x2 ** 3, x1 ** 2 * x2 ** 4, x1 * x2 ** 5, x2 ** 6
-    ]
-
-    features = np.column_stack(features)
-
-
+    features = polynomial_features(X)
     probabilities = sigmoid(features @ theta)
     classes = (probabilities >= 0.5).astype(int)
 
     return probabilities, classes
 
 
-
-
+def polynomial_features(X):
+    x1, x2 = X.T
+    return np.column_stack([
+        x1 ** (degree - power) * x2 ** power
+        for degree in range(7) for power in range(degree + 1)
+    ])

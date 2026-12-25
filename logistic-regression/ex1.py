@@ -1,12 +1,17 @@
 import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, log_loss
 import matplotlib.pyplot as plt
 
-from functions import plotData, computeCost, gradientDescent, plotDecisionBoundary, predict
+from functions import plotData, computeCost, gradientDescent, plotDecisionBoundary, predict, sigmoid
 
 data = np.loadtxt('ex2data1.txt', delimiter=',')
 X = data[:, :2]
 y = data[:, -1]
 
+X, X_test, y, y_test = train_test_split(
+    X, y, test_size=0.3, stratify=y, random_state=42
+)
 mean = X.mean(axis=0)
 std = X.std(axis=0)
 X_norm = (X - mean) / std
@@ -86,3 +91,16 @@ plt.ylim(-2.5, 2.5)
 plt.legend()
 plt.show()
 
+
+X_test_norm = (X_test - mean) / std
+X_test_linear = np.column_stack((np.ones(len(X_test)), X_test_norm))
+interaction = (X_test_norm.prod(axis=1) - new_column_mean) / new_column_std
+X_test_nonlinear = np.column_stack((X_test_linear, interaction))
+
+for name, features, weights in [
+    ('Линейная', X_test_linear, theta),
+    ('С взаимодействием', X_test_nonlinear, theta_non_linear),
+]:
+    p_test = sigmoid(features @ weights)
+    print(f'{name} на тесте: accuracy={accuracy_score(y_test, p_test >= 0.5):.4f}, '
+          f'log loss={log_loss(y_test, p_test):.4f}')

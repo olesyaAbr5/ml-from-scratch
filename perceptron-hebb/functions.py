@@ -11,7 +11,7 @@ def train(X, Y, w):
     epoch = 0
     error = 1
     rows = []
-    while error != 0:
+    while error != 0 and epoch < 100:
         epoch += 1
         error = 0
         for i in range(X.shape[0]):

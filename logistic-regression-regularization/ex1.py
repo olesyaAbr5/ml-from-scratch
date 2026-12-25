@@ -1,37 +1,27 @@
 import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, log_loss
 from matplotlib import pyplot as plt
 
 
-from functions import computeCost, gradientDescent, plotData, sigmoid, plotDecisionBoundary, predict
+from functions import computeCost, gradientDescent, plotData, sigmoid, plotDecisionBoundary, predict, polynomial_features
 
 data = np.loadtxt('ex2data2.txt', delimiter=',')
 
 X = data[:, :2]
 y = data[:, 2].astype(int)
+X, X_test, y, y_test = train_test_split(
+    X, y, test_size=0.3, stratify=y, random_state=42
+)
 plotData(X, y)
-
-
 mean = X.mean(axis=0)
 std = X.std(axis=0)
 X = (X - mean) / std
 plotData(X, y)
 
 
-x1 = X[:, 0]
-x2 = X[:, 1]
-
-
-features = [
-    np.ones(len(x1)),
-    x1, x2,
-    x1**2, x1*x2, x2**2,
-    x1**3, x1**2*x2, x1*x2**2, x2**3,
-    x1**4, x1**3*x2, x1**2*x2**2, x1*x2**3, x2**4,
-    x1**5, x1**4*x2, x1**3*x2**2, x1**2*x2**3, x1*x2**4, x2**5,
-    x1**6, x1**5*x2, x1**4*x2**2, x1**3*x2**3, x1**2*x2**4, x1*x2**5, x2**6
-]
-
-X_new = np.column_stack(features)
+X_new = polynomial_features(X)
+X_test_features = polynomial_features((X_test - mean) / std)
 
 regularizations = ['l1', 'l2', 'elastic']
 lambdas_regularized = [0.001, 1, 5, 50, 100]
@@ -68,7 +58,7 @@ for regularization in ['без регуляризации', 'l1', 'l2', 'elastic
         accuracy = np.mean(classes == y)
         logloss = computeCost(X_new, y, theta, regularization='none')
 
-        print(regularization, lambda_, 'accuracy:', accuracy, 'logloss:', logloss)
+        print(regularization, lambda_, 'train accuracy:', accuracy, 'train logloss:', logloss)
 
         if regularization == 'без регуляризации':
             plt.figure(figsize=(7, 6))
@@ -80,6 +70,10 @@ for regularization in ['без регуляризации', 'l1', 'l2', 'elastic
         plotDecisionBoundary(X_new, y, theta)
 
 
+
+test_probabilities = sigmoid(X_test_features @ theta_best)
+print('L2, λ=1, test accuracy:', accuracy_score(y_test, test_probabilities >= 0.5))
+print('L2, λ=1, test logloss:', log_loss(y_test, test_probabilities))
 
 chip = np.array([[0.72523, 0.44371]])
 probabilities, classes = predict(chip, theta_best, mean, std)
