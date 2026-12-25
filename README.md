@@ -4,7 +4,14 @@
 
 ## Как запустить
 
-Установите зависимости командой `python3 -m pip install -r requirements.txt`. Откройте папку выбранного проекта и запустите ноутбук в JupyterLab. В каждом README есть инструкция и результаты.
+В корне репозитория установите зависимости для Python 3.10 или новее и запустите JupyterLab.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m jupyter lab
+```
+
+Откройте ноутбук выбранного проекта и выберите **Run → Run All Cells**.
 
 ## Регрессия и классификация
 
